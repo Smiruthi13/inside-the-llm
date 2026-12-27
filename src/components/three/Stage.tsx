@@ -5,7 +5,14 @@ import { stage } from "@/lib/stage";
 import { useLab } from "@/lib/store";
 import { FlatExhibit } from "./FlatExhibit";
 
-const Experience = dynamic(() => import("./Experience"), { ssr: false });
+const loadExperience = () => import("./Experience");
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The 3D code is a large download, so a dropped connection gets two more tries before the flat fallback. */
+const Experience = dynamic(
+  () => loadExperience().catch(() => pause(1000).then(loadExperience)).catch(() => pause(3000).then(loadExperience)),
+  { ssr: false },
+);
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
