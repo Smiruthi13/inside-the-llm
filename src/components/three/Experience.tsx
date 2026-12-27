@@ -25,6 +25,7 @@ const EXHIBITS: ComponentType<ExhibitProps>[] = [
 
 /** Mounts only the exhibits near the camera. The rest cost nothing. */
 function Exhibits({ quality }: ExhibitProps) {
+  const groups = useRef<(THREE.Group | null)[]>([]);
   const [near, setNear] = useState(() => [0]);
   const shown = useRef("0");
   const announced = useRef(false);
@@ -34,6 +35,8 @@ function Exhibits({ quality }: ExhibitProps) {
       shown.current = now.join();
       setNear(now);
     }
+    // An exhibit this far away is lost in the fog, but its labels would still draw over the current one.
+    groups.current.forEach((g, i) => { if (g) g.visible = Math.abs(stage.travel - i) < 0.64; });
     if (!announced.current) {
       announced.current = true;
       useLab.getState().set({ sceneReady: true });
@@ -42,7 +45,7 @@ function Exhibits({ quality }: ExhibitProps) {
   return near.map((i) => {
     const Exhibit = EXHIBITS[i];
     return (
-      <group key={i} position={[0, 0, -i * SPACING]}>
+      <group key={i} ref={(g) => { groups.current[i] = g; }} position={[0, 0, -i * SPACING]}>
         <Exhibit quality={quality} />
       </group>
     );
@@ -58,7 +61,7 @@ export default function Experience({ eventSource }: { eventSource: RefObject<HTM
   return (
     <Canvas
       dpr={dpr}
-      camera={{ fov: 40, near: 0.1, far: 120, position: [0, 0, 20] }}
+      camera={{ fov: 40, near: 0.5, far: 120, position: [0, 0, 20] }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       eventSource={eventSource as RefObject<HTMLElement>}
       eventPrefix="client"
@@ -76,9 +79,9 @@ export default function Experience({ eventSource }: { eventSource: RefObject<HTM
       <CameraRig />
       <ambientLight intensity={0.5} />
       <Environment resolution={64} frames={1}>
-        <Lightformer intensity={2.2} color="#9fb8ff" position={[0, 5, 4]} scale={[10, 3, 1]} />
-        <Lightformer intensity={2.6} color={COLORS.cyan} position={[-6, 0, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
-        <Lightformer intensity={2.6} color={COLORS.violet} position={[6, -1, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
+        <Lightformer intensity={2.2} color="#fff6e6" position={[0, 5, 4]} scale={[10, 3, 1]} />
+        <Lightformer intensity={2.6} color="#ffffff" position={[-6, 0, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
+        <Lightformer intensity={2.6} color="#ffe9c9" position={[6, -1, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
       </Environment>
       <Dust count={quality === "high" ? 900 : 400} />
       <Exhibits quality={quality} />

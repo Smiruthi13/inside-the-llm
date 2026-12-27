@@ -8,7 +8,7 @@ import { attentionWeights, sentence } from "@/lib/attention";
 import { mix, ramp, stage } from "@/lib/stage";
 import { useLab, type Quality } from "@/lib/store";
 import { Label, labelWidth } from "../Label";
-import { beat, COLORS, glowTexture, overPage, seeded } from "../shared";
+import { beat, COLORS, dotTexture, overPage, roundedShape, seeded } from "../shared";
 
 const COUNT = 11;
 /** Words sit clockwise around an ellipse so every link has clear space to cross. */
@@ -45,9 +45,9 @@ export function AttentionExhibit({ quality }: { quality: Quality }) {
 
   const flowMat = useRef<THREE.PointsMaterial>(null);
   const p = useMemo(() => new THREE.Vector3(), []);
-  const hot = useMemo(() => new THREE.Color("#1d4fd8"), []);
-  const cold = useMemo(() => new THREE.Color("#111a40"), []);
-  const pick = useMemo(() => new THREE.Color(COLORS.cyan), []);
+  const hot = useMemo(() => new THREE.Color("#7d5a1c"), []);
+  const cold = useMemo(() => new THREE.Color(COLORS.chip), []);
+  const pick = useMemo(() => new THREE.Color(COLORS.amber), []);
 
   useFrame((_, dt) => {
     const b = beat(3);
@@ -114,13 +114,13 @@ export function AttentionExhibit({ quality }: { quality: Quality }) {
         curve ? (
           <Line
             key={`${from}-${to}`} ref={(l) => { lines.current[to] = l as Line2 | null; }}
-            points={curve.getPoints(28)} color={weights[to] > 0.14 ? COLORS.cyan : "#6b7dff"}
+            points={curve.getPoints(28)} color={weights[to] > 0.14 ? COLORS.amber : COLORS.dim}
             lineWidth={1} transparent opacity={0} depthWrite={false} raycast={() => null}
           />
         ) : null,
       )}
       <points geometry={flow.geometry} frustumCulled={false} raycast={() => null}>
-        <pointsMaterial ref={flowMat} map={glowTexture()} size={0.46} color="#d6f7ff" transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
+        <pointsMaterial ref={flowMat} map={dotTexture()} size={0.11} color={COLORS.text} transparent opacity={0} depthWrite={false} />
       </points>
       {words.map((word, i) => (
         <group key={i} position={SPOTS[i]}>
@@ -134,8 +134,8 @@ export function AttentionExhibit({ quality }: { quality: Quality }) {
             onPointerOver={(e) => { if (!overPage(e)) document.body.style.cursor = "pointer"; }}
             onPointerOut={() => { document.body.style.cursor = ""; }}
           >
-            <planeGeometry args={[labelWidth(word, 0.6) + 0.35, 0.82]} />
-            <meshBasicMaterial color="#111a40" transparent depthTest={false} toneMapped={false} />
+            <shapeGeometry args={[roundedShape(labelWidth(word, 0.6) + 0.35, 0.82, 0.14)]} />
+            <meshBasicMaterial color={COLORS.chip} transparent depthTest={false} toneMapped={false} />
           </mesh>
           <Label text={word} height={0.6} position={[0, 0, 0.03]} onTop materialRef={(m) => { names.current[i] = m; }} />
         </group>

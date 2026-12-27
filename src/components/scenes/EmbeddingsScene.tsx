@@ -17,25 +17,25 @@ export function EmbeddingsScene() {
       >
         <div role="group" aria-label="Words" className="flex flex-wrap gap-1.5">
           {WORDS.map((w) => (
-            <button key={w} type="button" className="btn px-3! text-sm" aria-pressed={w === word} onClick={() => set({ word: w })}>{w}</button>
+            <button key={w} type="button" className="btn btn-token px-3! text-sm" aria-pressed={w === word} onClick={() => set({ word: w })}>{w}</button>
           ))}
         </div>
         <div aria-live="polite">
-          <p className="font-semibold">The numbers for “{word}”</p>
-          <dl className="mt-3 grid grid-cols-4 gap-x-3 gap-y-2.5 text-sm">
+          <p className="font-medium">The numbers for “{word}”</p>
+          <dl className="mt-3 grid grid-cols-4 gap-x-3 gap-y-4 text-sm">
             {DIMENSIONS.map((d, i) => {
               const v = VECTORS[word][i];
               return (
                 <div key={d}>
                   <dt className="text-muted">{d}</dt>
-                  <dd className="text-lg font-bold tabular-nums leading-tight">{v.toFixed(2)}</dd>
-                  <span className="mt-1 block h-1.5 rounded-full bg-ink"><span className="block h-full origin-left rounded-full bg-violet transition-transform duration-300" style={{ transform: `scaleX(${v})` }} /></span>
+                  <dd className="text-lg font-medium leading-tight">{v.toFixed(2)}</dd>
+                  <span className="mt-1 block h-1 bg-ink"><span className="block h-full origin-left bg-text transition-transform duration-300" style={{ transform: `scaleX(${v})` }} /></span>
                 </div>
               );
             })}
           </dl>
           <p className="mt-5">
-            <span className="font-semibold">Closest: </span>
+            <span className="font-medium">Closest: </span>
             {nearest(word).map((n) => `${n.word} (${n.score.toFixed(2)})`).join(", ")}
             <span className="block text-sm text-muted">1.00 would mean pointing in exactly the same direction.</span>
           </p>

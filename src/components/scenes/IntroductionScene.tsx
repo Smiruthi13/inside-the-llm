@@ -27,7 +27,7 @@ export function IntroductionScene() {
           ))}
         </div>
         <div aria-live="polite" className="grid gap-2">
-          <p className="font-semibold">After “the”, expect:</p>
+          <p className="font-medium">After “the”, expect:</p>
           {learned.length === 0 && <p className="text-muted">Nothing yet. Choose a sentence to begin.</p>}
           {learned.map((f, i) => <Bar key={f.word} label={f.word} value={f.share} text={percent(f.share)} strong={i === 0} />)}
         </div>

@@ -6,8 +6,8 @@ import { useLab } from "@/lib/store";
 import { predict } from "@/lib/tiny-model";
 import { showToken, tokenColor } from "@/lib/tokenizer";
 
-const T = ({ x, y, children, size = 15, fill = "#e8ecff" }: { x: number; y: number; children: ReactNode; size?: number; fill?: string }) => (
-  <text x={x} y={y} fontSize={size} fill={fill} textAnchor="middle" dominantBaseline="middle" fontWeight={600} stroke="#050816" strokeWidth={fill === "#050816" ? 0 : 5} paintOrder="stroke">{children}</text>
+const T = ({ x, y, children, size = 15, fill = "#eeebe4" }: { x: number; y: number; children: ReactNode; size?: number; fill?: string }) => (
+  <text x={x} y={y} fontSize={size} fill={fill} textAnchor="middle" dominantBaseline="middle" fontWeight={600} stroke="#0e0e0d" strokeWidth={fill === "#0e0e0d" ? 0 : 5} paintOrder="stroke">{children}</text>
 );
 
 const nodes = Array.from({ length: 26 }, (_, i) => {
@@ -21,13 +21,14 @@ function Network({ broken = false }: { broken?: boolean }) {
       {nodes.map(([x, y], i) => {
         const [a, b] = nodes[(i + 5) % nodes.length];
         return (
-          <g key={i} stroke={broken ? "#9b6bff" : "#3d6bff"} strokeWidth={1.2}>
+          <g key={i} stroke="#6e6a61" strokeWidth={1.2}>
             <line x1={x} y1={y} x2={a} y2={b} strokeDasharray={broken ? "10 26" : undefined} opacity={0.7} />
-            <circle cx={x} cy={y} r={4} fill="#4fe3ff" stroke="none" opacity={broken && i % 3 ? 0.3 : 1} />
+            <circle cx={x} cy={y} r={4} fill="#e6e0d2" stroke="none" opacity={broken && i % 3 ? 0.3 : 1} />
           </g>
         );
       })}
-      <circle cx={200} cy={200} r={38} fill="#3d6bff" stroke="#4fe3ff" strokeWidth={3} />
+      <circle cx={200} cy={200} r={38} fill="#e6e0d2" />
+      <line x1={200} y1={200} x2={222} y2={176} stroke="#0e0e0d" strokeWidth={7} strokeLinecap="round" />
       {broken && <><T x={110} y={60} size={20}>always</T><T x={300} y={340} size={20}>never</T><T x={320} y={90} size={20}>source?</T></>}
     </g>
   );
@@ -40,8 +41,8 @@ function Tokens() {
     return (
       <g key={i}>
         <rect x={x - 56} y={y - 26} width={112} height={52} rx={8} fill={tokenColor(i)} />
-        <T x={x} y={y - 7} size={17} fill="#050816">{showToken(t.text).slice(0, 11)}</T>
-        <T x={x} y={y + 13} size={12} fill="#050816">{t.id}</T>
+        <T x={x} y={y - 7} size={17} fill="#0e0e0d">{showToken(t.text).slice(0, 11)}</T>
+        <T x={x} y={y + 13} size={12} fill="#0e0e0d">{t.id}</T>
       </g>
     );
   });
@@ -51,7 +52,7 @@ function Space() {
   const word = useLab((s) => s.word);
   return WORDS.map((w, i) => {
     const [x, y] = [200 + POSITIONS[i][0] * 38, 200 - POSITIONS[i][1] * 38];
-    return <g key={w}><circle cx={x} cy={y + 12} r={3} fill="#9b6bff" /><T x={x} y={y} size={13} fill={w === word ? "#4fe3ff" : undefined}>{w}</T></g>;
+    return <g key={w}><circle cx={x} cy={y + 12} r={3} fill={w === word ? "#f2b33d" : "#a9a59c"} /><T x={x} y={y} size={13} fill={w === word ? "#f2b33d" : undefined}>{w}</T></g>;
   });
 }
 
@@ -65,8 +66,8 @@ function Links() {
   const [fx, fy] = at(from);
   return (
     <g>
-      {weights.map((w, i) => i !== from && <path key={i} d={`M${fx} ${fy} Q200 200 ${at(i).join(" ")}`} stroke="#4fe3ff" strokeWidth={w * 18} opacity={0.3 + w} fill="none" />)}
-      {sentence(ending).map((w, i) => <T key={i} x={at(i)[0]} y={at(i)[1]} size={18} fill={i === from ? "#4fe3ff" : undefined}>{w}</T>)}
+      {weights.map((w, i) => i !== from && <path key={i} d={`M${fx} ${fy} Q200 200 ${at(i).join(" ")}`} stroke="#f2b33d" strokeWidth={w * 18} opacity={0.3 + w} fill="none" />)}
+      {sentence(ending).map((w, i) => <T key={i} x={at(i)[0]} y={at(i)[1]} size={18} fill={i === from ? "#f2b33d" : undefined}>{w}</T>)}
     </g>
   );
 }
@@ -75,9 +76,9 @@ function Layers() {
   const { layer } = useLab((s) => s.transformer);
   return [3, 2, 1, 0].map((l, row) => (
     <g key={l} opacity={l === layer ? 1 : 0.5} transform={`translate(0 ${40 + row * 88})`}>
-      {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={78 + i * 52} y={0} width={36} height={28} rx={5} fill="#9b6bff" />)}
-      <rect x={66} y={42} width={268} height={14} rx={4} fill="#3d6bff" />
-      {[0, 1, 2, 3, 4].map((i) => <line key={i} x1={96 + i * 52} x2={96 + i * 52} y1={28} y2={88} stroke="#4fe3ff" strokeWidth={2} />)}
+      {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={78 + i * 52} y={0} width={36} height={28} rx={5} fill="#a189d8" />)}
+      <rect x={66} y={42} width={268} height={14} rx={4} fill="#5b8bd6" />
+      {[0, 1, 2, 3, 4].map((i) => <line key={i} x1={96 + i * 52} x2={96 + i * 52} y1={28} y2={88} stroke="#a9a59c" strokeWidth={2} />)}
     </g>
   ));
 }
@@ -87,7 +88,7 @@ function Bars() {
   const top = (generation.words.length ? generation.candidates : predict(["there", "was", "a"]).candidates).slice(0, 5);
   return top.map((c, i) => (
     <g key={c.word}>
-      <rect x={42 + i * 66} y={330 - c.prob * 250} width={50} height={c.prob * 250} rx={4} fill="#3d6bff" />
+      <rect x={42 + i * 66} y={330 - c.prob * 250} width={50} height={c.prob * 250} rx={4} fill={i === (generation.words.length ? generation.picked : 0) ? "#f2b33d" : "#a39d8f"} />
       <T x={67 + i * 66} y={350}>{c.word}</T>
     </g>
   ));

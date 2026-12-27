@@ -7,7 +7,7 @@ import { beat, fogUniforms, SPACING } from "./shared";
 type View = { yaw: number; pitch: number; zoom: number };
 
 /** Half-width and half-height that must stay in frame for each exhibit. */
-const EXTENT: [number, number][] = [[5.2, 5], [5.6, 3.6], [5.7, 5.6], [5.4, 4], [4.4, 5.4], [4.6, 3.9], [5, 4.6]];
+const EXTENT: [number, number][] = [[5.2, 5], [5.4, 3.6], [6, 5.6], [5.2, 4], [4.4, 5.4], [4.6, 3.9], [5.4, 4.8]];
 
 const VIEWS: ((b: number) => View)[] = [
   (b) => ({ yaw: ramp(b, 1, 4) * 0.5, pitch: ramp(b, 1, 3) * 0.12, zoom: 1.02 - ramp(b, 0.6, 1.6) * 0.1 + ramp(b, 2, 3) * 0.16 }),
@@ -48,7 +48,7 @@ export function CameraRig() {
     stage.drag.y *= settle;
 
     const wide = size.width >= 900;
-    const [freeW, freeH] = wide ? [0.54, 0.86] : [0.92, 0.44];
+    const [freeW, freeH] = wide ? [0.47, 0.84] : [0.92, 0.44];
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const aspect = size.width / size.height;
     const fit = (i: number) => Math.max(EXTENT[i][0] / (tan * aspect * freeW), EXTENT[i][1] / (tan * freeH));
@@ -64,7 +64,7 @@ export function CameraRig() {
 
     camera.setViewOffset(
       size.width, size.height,
-      wide ? -size.width * 0.22 : 0, wide ? 0 : size.height * 0.215,
+      wide ? -size.width * 0.205 : 0, wide ? 0 : size.height * 0.215,
       size.width, size.height,
     );
 

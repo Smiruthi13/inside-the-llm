@@ -33,22 +33,22 @@ export function AttentionScene() {
         note={<>We chose the scores behind these <Term name="Attention weight">weights</Term> to show the idea; the percentages are calculated from them with real <Term name="Softmax">softmax</Term>. In a trained model, many attention heads run at once and their patterns are often hard to interpret.</>}
       >
         <div role="group" aria-label="Sentence ending" className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 font-semibold">…because it was</span>
+          <span className="mr-1 font-medium">…because it was</span>
           {ENDINGS.map((e) => <button key={e} type="button" className="btn" aria-pressed={e === ending} onClick={() => change({ ending: e })}>{e}</button>)}
         </div>
         <div role="group" aria-label="Words in the sentence" className="flex flex-wrap gap-1.5">
           {words.map((w, i) => (
             <button
               key={i} type="button" aria-pressed={i === from} onClick={() => change({ from: i })}
-              className={`min-w-12 rounded-lg border px-2.5 py-1.5 text-center leading-tight ${i === from ? "border-cyan bg-cyan text-ink" : "border-line text-text hover:border-cyan"}`}
-              style={i === from ? undefined : { background: `rgb(61 107 255 / ${Math.min(0.85, weights[i] * 1.6)})` }}
+              className={`min-w-12 rounded-lg border px-2.5 py-2 transition-colors text-center leading-tight ${i === from ? "border-amber bg-amber text-ink" : "border-line text-text hover:border-edge"}`}
+              style={i === from ? undefined : { background: `rgb(242 179 61 / ${Math.min(0.42, weights[i] * 0.75)})` }}
             >
-              <span className="block font-bold">{w}</span>
-              <span className="text-xs tabular-nums">{causal && i > from ? "hidden" : percent(weights[i])}</span>
+              <span className="block font-semibold">{w}</span>
+              <span className="text-xs">{causal && i > from ? "hidden" : percent(weights[i])}</span>
             </button>
           ))}
         </div>
-        <p aria-live="polite" className="font-semibold">{reading}</p>
+        <p aria-live="polite" className="font-medium">{reading}</p>
         <label className="flex cursor-pointer items-start gap-3">
           <input type="checkbox" className="mt-0.5 shrink-0" checked={causal} onChange={(e) => change({ causal: e.target.checked })} />
           <span>Only look back <span className="block text-sm text-muted">Models that write text, such as chatbots, can only attend to earlier tokens. Some other Transformers look both ways.</span></span>

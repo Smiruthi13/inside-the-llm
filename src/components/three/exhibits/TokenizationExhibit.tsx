@@ -7,14 +7,16 @@ import { mix, ramp, stage } from "@/lib/stage";
 import { useLab } from "@/lib/store";
 import { showToken, tokenColor } from "@/lib/tokenizer";
 import { Label, labelWidth } from "../Label";
-import { beat, overPage } from "../shared";
+import { beat, COLORS, overPage } from "../shared";
 
 const MAX_BLOCKS = 40;
 const TEXT = 0.72;
 const HEIGHT = 1.05;
+const UNBELIEVABLY = [2265, 9880, 153516];
 const DEPTH = 0.42;
-const slab = new THREE.Color("#1c2a63");
-const ink = new THREE.Color("#050816");
+const slab = new THREE.Color("#33312c");
+const ink = new THREE.Color(COLORS.ink);
+const mark = new THREE.Color(COLORS.amber);
 const white = new THREE.Color("#ffffff");
 
 type Placed = { text: string; id: number; w: number; packed: [number, number]; spread: [number, number]; index: number };
@@ -58,11 +60,12 @@ function layout(tokens: { text: string; id: number }[]) {
 function Block({ block, count }: { block: Placed; count: number }) {
   const [turned, setTurned] = useState(false);
   const group = useRef<THREE.Group>(null);
-  const body = useRef<THREE.MeshPhysicalMaterial>(null);
+  const body = useRef<THREE.MeshStandardMaterial>(null);
   const front = useRef<THREE.MeshBasicMaterial>(null);
   const colour = useMemo(() => new THREE.Color(tokenColor(block.index)), [block.index]);
   // Emoji keep their own colours, so they must not be tinted dark.
   const emoji = /\p{Extended_Pictographic}/u.test(block.text);
+  const lit = useRef(0);
   const flip = useRef(0);
   const age = useRef(0);
 
@@ -86,7 +89,12 @@ function Block({ block, count }: { block: Placed; count: number }) {
     );
     g.scale.setScalar(Math.max(0.001, entry));
     g.rotation.x = flip.current * Math.PI;
-    body.current?.color.lerpColors(slab, colour, split);
+    // Marks the blocks the text is talking about: “Unbelievably”, then ID 6602. In the experiment, any block turned over.
+    const spoken = block.index < 3 && UNBELIEVABLY[block.index] === block.id
+      ? ramp(b, 1.25, 1.45) * (1 - ramp(b, 1.8, 1.95))
+      : block.id === 6602 ? ramp(b, 3, 3.2) : 0;
+    lit.current = mix(lit.current, inLab ? (turned ? 1 : 0) : spoken, stage.reduced ? 1 : 1 - Math.exp(-dt * 9));
+    body.current?.color.lerpColors(slab, colour, split).lerp(mark, lit.current);
     front.current?.color.lerpColors(white, emoji ? white : ink, split);
   });
 
@@ -98,10 +106,10 @@ function Block({ block, count }: { block: Placed; count: number }) {
       onPointerOut={() => { document.body.style.cursor = ""; }}
     >
       <RoundedBox args={[block.w, HEIGHT, DEPTH]} radius={0.1} smoothness={3}>
-        <meshPhysicalMaterial ref={body} roughness={0.32} metalness={0.05} clearcoat={0.6} envMapIntensity={0.9} />
+        <meshStandardMaterial ref={body} roughness={0.6} envMapIntensity={0.7} />
       </RoundedBox>
-      <Label text={block.text} height={TEXT} weight={700} materialRef={front} position={[0, 0, DEPTH / 2 + 0.01]} />
-      <Label text={String(block.id)} height={TEXT} weight={700} color="#050816" position={[0, 0, -DEPTH / 2 - 0.01]} rotation={[Math.PI, 0, 0]} />
+      <Label text={block.text} height={TEXT} weight={600} materialRef={front} position={[0, 0, DEPTH / 2 + 0.03]} />
+      <Label text={String(block.id)} height={TEXT} weight={600} color={COLORS.ink} position={[0, 0, -DEPTH / 2 - 0.03]} rotation={[Math.PI, 0, 0]} />
     </group>
   );
 }

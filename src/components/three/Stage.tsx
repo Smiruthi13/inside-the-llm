@@ -105,7 +105,7 @@ export function Stage({ eventSource }: { eventSource: RefObject<HTMLElement | nu
         )}
       </div>
       {!sceneReady && (
-        <div className="breathe absolute left-1/2 top-[28%] size-24 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#4fe3ff_0%,#3d6bff_35%,transparent_70%)] min-[900px]:left-[72%] min-[900px]:top-[44%]" />
+        <div className="breathe absolute left-1/2 top-[24%] size-24 -translate-x-1/2 rounded-full border-2 border-dashed border-muted min-[900px]:left-[70%] min-[900px]:top-[44%]" />
       )}
     </div>
   );

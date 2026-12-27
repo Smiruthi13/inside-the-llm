@@ -8,11 +8,11 @@ import { nearest, POSITIONS, VECTORS, WORDS } from "@/lib/embeddings";
 import { mix, ramp, stage } from "@/lib/stage";
 import { useLab } from "@/lib/store";
 import { Label } from "../Label";
-import { beat, COLORS, glowTexture, overPage } from "../shared";
+import { beat, COLORS, dotTexture, overPage } from "../shared";
 
 const DIMS = 8;
 const COLS = 4;
-const GROUP_COLORS = ["#a57bff", "#4fe3ff", "#e08bff", "#6f9bff", "#45dcc0"];
+const GROUP_COLORS = ["#b9a0e6", "#6fb7e0", "#e88e7d", "#b5c266", "#4fc4b0"];
 const groupOf = (i: number) => [5, 10, 14, 18, 22].findIndex((end) => i < end);
 
 const grid = WORDS.map((_, i): [number, number, number] => {
@@ -33,6 +33,9 @@ export function EmbeddingsExhibit() {
 
   const near = useMemo(() => nearest(word), [word]);
   const at = WORDS.indexOf(word);
+  // The chosen word sits on the side its links don't leave from.
+  const below = near.reduce((sum, n) => sum + POSITIONS[WORDS.indexOf(n.word)][1] - POSITIONS[at][1], 0) > 0;
+  const tags = useRef<(THREE.Mesh | null)[]>([]);
   const box = useMemo(() => {
     const cube = new THREE.BoxGeometry(11, 9, 8);
     const edges = new THREE.EdgesGeometry(cube);
@@ -45,7 +48,7 @@ export function EmbeddingsExhibit() {
     if (!mesh) return;
     const c = new THREE.Color();
     WORDS.forEach((w, i) =>
-      VECTORS[w].forEach((v, d) => mesh.setColorAt(i * DIMS + d, c.set("#24357d").lerp(new THREE.Color(GROUP_COLORS[groupOf(i)]), 0.15 + v * 0.85))),
+      VECTORS[w].forEach((v, d) => mesh.setColorAt(i * DIMS + d, c.set("#45423b").lerp(new THREE.Color(GROUP_COLORS[groupOf(i)]), 0.15 + v * 0.85))),
     );
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, []);
@@ -68,7 +71,8 @@ export function EmbeddingsExhibit() {
       g.quaternion.copy(camera.quaternion);
       const chosen = w === word;
       const related = chosen || near.some((n) => n.word === w);
-      dots.current[i]?.scale.setScalar(Math.max(0.001, go * (chosen && linked > 0.5 ? 1.7 : 0.85)));
+      dots.current[i]?.scale.setScalar(Math.max(0.001, go * (chosen && linked > 0.5 ? 0.36 : 0.22)));
+      tags.current[i]?.position.setY(chosen && below ? mix(0.3, -0.42, linked) : 0.3);
       const name = names.current[i];
       if (name) name.opacity = mix(1, related ? 1 : 0.5, linked);
       VECTORS[w].forEach((v, d) => {
@@ -90,7 +94,7 @@ export function EmbeddingsExhibit() {
   return (
     <group>
       <lineSegments ref={frame} geometry={box} raycast={() => null}>
-        <lineBasicMaterial color={COLORS.blue} transparent opacity={0} depthWrite={false} />
+        <lineBasicMaterial color={COLORS.dim} transparent opacity={0} depthWrite={false} />
       </lineSegments>
       <instancedMesh ref={bars} args={[undefined, undefined, WORDS.length * DIMS]} frustumCulled={false} raycast={() => null}>
         <boxGeometry />
@@ -100,16 +104,16 @@ export function EmbeddingsExhibit() {
         <Line
           key={`${word}-${n.word}`} ref={(l) => { links.current[k] = l as Line2 | null; }}
           points={[POSITIONS[at], POSITIONS[WORDS.indexOf(n.word)]]}
-          color={COLORS.cyan} lineWidth={2.4 - k * 0.5} transparent opacity={0} depthWrite={false} raycast={() => null}
+          color={COLORS.amber} lineWidth={2.4 - k * 0.5} transparent opacity={0} depthWrite={false} raycast={() => null}
         />
       ))}
       {WORDS.map((w, i) => (
         <group key={w} ref={(g) => { groups.current[i] = g; }}>
           <sprite ref={(s) => { dots.current[i] = s; }} raycast={() => null}>
-            <spriteMaterial map={glowTexture()} color={GROUP_COLORS[groupOf(i)]} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+            <spriteMaterial map={dotTexture()} color={GROUP_COLORS[groupOf(i)]} depthWrite={false} toneMapped={false} />
           </sprite>
           <Label
-            text={w} height={0.5} position={[0, 0.3, 0.02]} color={w === word ? COLORS.cyan : COLORS.text} onTop
+            text={w} height={0.46} position={[0, 0.3, 0.02]} meshRef={(m) => { tags.current[i] = m; }} color={w === word ? COLORS.amber : COLORS.text} onTop
             materialRef={(m) => { names.current[i] = m; }}
           />
           <mesh

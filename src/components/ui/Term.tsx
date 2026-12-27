@@ -6,7 +6,7 @@ import { useLab } from "@/lib/store";
 export function Term({ name, children }: { name: string; children: ReactNode }) {
   const set = useLab((s) => s.set);
   return (
-    <button type="button" className="font-semibold text-text underline decoration-cyan decoration-dotted underline-offset-4" onClick={() => set({ glossary: name })}>
+    <button type="button" className="font-medium text-text underline decoration-muted decoration-dotted transition-colors hover:decoration-text underline-offset-4" onClick={() => set({ glossary: name })}>
       {children}
     </button>
   );

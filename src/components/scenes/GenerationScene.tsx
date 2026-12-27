@@ -66,24 +66,24 @@ export function GenerationScene() {
         note={<>This is a real language model, and a microscopic one. It learned {VOCAB_SIZE} words from {CORPUS_SENTENCES} sentences by counting, and it sees only the last two words, so it often loses the thread. Its probabilities are genuine, but they are not those of ChatGPT or any other LLM.</>}
       >
         <div>
-          <label htmlFor="prompt" className="mb-2 block font-semibold">Your prompt</label>
+          <label htmlFor="prompt" className="mb-2 block font-medium">Your prompt</label>
           <input id="prompt" className="field" value={prompt} maxLength={80} autoComplete="off" onChange={(e) => { reset(); setPrompt(e.target.value); }} />
         </div>
-        <p aria-live="polite" className="min-h-14 text-xl font-semibold leading-snug">
+        <p aria-live="polite" className="text-xl font-medium leading-snug">
           {empty ? <span className="text-base font-normal text-muted">Type a few words to begin. Try “The robot” or “In the evening”.</span> : (
-            <>{prompt.trim()} <span className="text-cyan">{joinWords(["", ...added]).trim()}</span></>
+            <>{prompt.trim()} <span className="text-amber">{joinWords(["", ...added]).trim()}</span></>
           )}
         </p>
         {!empty && !ended && (
           <div>
-            <p className="mb-2 font-semibold">{seen === "none" ? `It has never read “${words.at(-1)}”, so it falls back on its most common words:` : "What could come next:"}</p>
+            <p className="mb-2 font-medium">{seen === "none" ? `It has never read “${words.at(-1)}”, so it falls back on its most common words:` : "What could come next:"}</p>
             <ul className="grid gap-1">
               {candidates.slice(0, 5).map((c, i) => (
                 <li key={c.word}>
-                  <button type="button" disabled={busy} onClick={() => choose(i)} className={`grid w-full grid-cols-[5.5rem_1fr_3rem] items-center gap-3 rounded-lg px-2 py-1.5 text-left ${picked === i ? "bg-blue" : "hover:enabled:bg-[#17225a]"}`}>
-                    <span className="truncate font-semibold">{c.word}</span>
-                    <span className="h-2.5 overflow-hidden rounded-full bg-ink"><span className="block h-full origin-left rounded-full bg-cyan transition-transform duration-300" style={{ transform: `scaleX(${c.prob})` }} /></span>
-                    <span className="text-right tabular-nums">{percent(c.prob)}</span>
+                  <button type="button" disabled={busy} onClick={() => choose(i)} className={`grid w-full grid-cols-[5.5rem_1fr_3rem] items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors ${picked === i ? "bg-raised" : "hover:enabled:bg-raised"}`}>
+                    <span className="truncate font-medium">{c.word}</span>
+                    <span className="h-2 overflow-hidden rounded-xs bg-ink"><span className={`block h-full origin-left transition-[transform,background-color] duration-300 ${picked === i ? "bg-amber" : "bg-muted"}`} style={{ transform: `scaleX(${c.prob})` }} /></span>
+                    <span className="text-right">{percent(c.prob)}</span>
                   </button>
                 </li>
               ))}
@@ -100,7 +100,7 @@ export function GenerationScene() {
           <button type="button" className="btn" disabled={added.length === 0 && picked === null} onClick={reset}>Start over</button>
         </div>
         <div>
-          <label htmlFor="temperature" className="flex justify-between font-semibold"><span>Temperature</span><span className="tabular-nums">{temperature.toFixed(1)}</span></label>
+          <label htmlFor="temperature" className="flex justify-between font-medium"><span>Temperature</span><span>{temperature.toFixed(1)}</span></label>
           <input id="temperature" type="range" min={0.1} max={2} step={0.1} value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} />
           <p className="flex justify-between text-sm text-muted"><span>Predictable</span><span>Adventurous</span></p>
         </div>

@@ -35,7 +35,7 @@ export function LimitationsExhibit() {
       const matrix = new THREE.Matrix4().makeBasis(x, y, centre.clone().normalize());
       pieces.push({
         matrix, centre,
-        drift: centre.clone().multiplyScalar(0.15 + random() * 0.75).add(new THREE.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).multiplyScalar(2)),
+        drift: centre.clone().multiplyScalar(0.15 + random() * 0.55).add(new THREE.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).multiplyScalar(2)),
         axis: new THREE.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(),
         turn: 1 + random() * 3,
       });
@@ -56,7 +56,7 @@ export function LimitationsExhibit() {
     const mesh = shards.current;
     if (!mesh) return;
     const c = new THREE.Color();
-    const [lo, hi] = [new THREE.Color("#2a3f9e"), new THREE.Color(COLORS.violet)];
+    const [lo, hi] = [new THREE.Color("#4b4840"), new THREE.Color("#b9b2a2")];
     pieces.forEach((p, i) => mesh.setColorAt(i, c.lerpColors(lo, hi, (p.centre.y / 3.3 + 1) / 2)));
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [pieces]);
@@ -100,13 +100,13 @@ export function LimitationsExhibit() {
   return (
     <group>
       <directionalLight position={[4, 5, 6]} intensity={1.2} />
-      <group ref={core}><Core radius={1} /></group>
+      <group ref={core}><Core radius={1.4} count={190} /></group>
       <instancedMesh ref={shards} args={[triangle, undefined, pieces.length]} frustumCulled={false} raycast={() => null}>
-        <meshBasicMaterial transparent opacity={0.42} side={THREE.DoubleSide} depthWrite={false} />
+        <meshBasicMaterial transparent opacity={0.34} side={THREE.DoubleSide} depthWrite={false} />
       </instancedMesh>
       {CLAIMS.map((claim, i) => (
         <Label
-          key={claim} text={claim} height={0.52} opacity={0} color="#dfe5ff" onTop
+          key={claim} text={claim} height={0.52} opacity={0} color={COLORS.text} onTop
           meshRef={(m) => { claims.current[i] = m; }}
           materialRef={(m) => { mats.current[i] = m; }}
         />

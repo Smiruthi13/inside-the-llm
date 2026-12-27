@@ -18,11 +18,11 @@ function FluentQuiz() {
   const [choice, setChoice] = useState<number | null>(null);
   return (
     <div className="grid gap-2">
-      <p className="font-semibold">All three read well. Which one is true?</p>
+      <p className="font-medium">All three read well. Which one is true?</p>
       {CLAIMS.map((c, i) => (
-        <button key={c.text} type="button" className="btn text-left" aria-pressed={choice === i} onClick={() => setChoice(i)}>{c.text}</button>
+        <button key={c.text} type="button" className="btn text-left" aria-pressed={choice === i} data-result={choice !== i ? undefined : c.why.startsWith("True") ? "right" : "wrong"} onClick={() => setChoice(i)}>{c.text}</button>
       ))}
-      <p aria-live="polite" className="min-h-12 text-muted">{choice === null ? "You can't tell from the writing. You need to know, or check." : CLAIMS[choice].why}</p>
+      <p aria-live="polite" className="text-muted">{choice === null ? "You can't tell from the writing. You need to know, or check." : CLAIMS[choice].why}</p>
     </div>
   );
 }
@@ -31,7 +31,7 @@ function SkewedData() {
   const [she, setShe] = useState(8);
   return (
     <div className="grid gap-3">
-      <label htmlFor="skew" className="font-semibold">Of 10 training sentences about a nurse, {she} say “she”</label>
+      <label htmlFor="skew" className="font-medium">Of 10 training sentences about a nurse, {she} say “she”</label>
       <input id="skew" type="range" min={0} max={10} value={she} onChange={(e) => setShe(Number(e.target.value))} />
       <p>The model completes “The nurse said that…”</p>
       <Bar label="she" value={she / 10} text={percent(she / 10)} strong={she >= 5} />
@@ -47,11 +47,11 @@ function SmallWindow() {
   const cut = MEMO.length - size;
   return (
     <div className="grid gap-3">
-      <label htmlFor="window" className="font-semibold">The model can see the last {size} words</label>
+      <label htmlFor="window" className="font-medium">The model can see the last {size} words</label>
       <input id="window" type="range" min={6} max={MEMO.length} value={size} onChange={(e) => set({ windowSize: Number(e.target.value) })} />
       <p className="text-lg leading-relaxed">
         {MEMO.map((w, i) => (
-          <span key={i} className={i < cut ? "text-[#5f6da8] line-through" : i === FACT ? "font-bold text-cyan" : ""}>{/^[.?]$/.test(w) ? "" : " "}{w}</span>
+          <span key={i} className={i < cut ? "text-[#87837a] line-through" : i === FACT ? "font-semibold text-amber" : ""}>{/^[.?]$/.test(w) ? "" : " "}{w}</span>
         ))}
       </p>
       <p aria-live="polite" className="text-muted">

@@ -31,14 +31,14 @@ export function Glossary() {
     >
       <div className="p-6">
         <div className="sticky top-0 -mx-6 -mt-6 flex items-center justify-between bg-deep px-6 py-4">
-          <h2 id="glossary-title" className="display text-2xl">Glossary</h2>
-          <button type="button" onClick={close} className="flex size-11 items-center justify-center" aria-label="Close glossary"><X aria-hidden /></button>
+          <h2 id="glossary-title" className="title">Glossary</h2>
+          <button type="button" onClick={close} className="flex size-11 items-center justify-center" aria-label="Close glossary"><X size={18} strokeWidth={1.5} aria-hidden /></button>
         </div>
-        <dl className="grid gap-1">
+        <dl className="grid gap-2">
           {GLOSSARY.map((g) => (
-            <div key={g.term} data-term={g.term} className={`-mx-3 rounded-lg p-3 ${g.term === open ? "bg-[#1b2862]" : ""}`}>
-              <dt className="font-bold">{g.term}</dt>
-              <dd className="text-muted">{g.meaning} <button type="button" className="text-cyan underline underline-offset-4" onClick={() => { close(); goToChapter(g.chapter); }}>See “{CHAPTERS[g.chapter].name}”</button></dd>
+            <div key={g.term} data-term={g.term} className={`-mx-3 rounded-lg px-3 py-2 ${g.term === open ? "bg-raised" : ""}`}>
+              <dt className="font-semibold">{g.term}</dt>
+              <dd className="text-muted">{g.meaning} <button type="button" className="text-text underline decoration-muted underline-offset-4 transition-colors hover:decoration-text" onClick={() => { close(); goToChapter(g.chapter); }}>See “{CHAPTERS[g.chapter].name}”</button></dd>
             </div>
           ))}
         </dl>

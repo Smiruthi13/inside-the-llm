@@ -30,5 +30,6 @@ export function showToken(text: string): string {
   return text.replace(/\n/g, "↵").replace(/ /g, "·");
 }
 
-export const TOKEN_COLORS = ["#4fe3ff", "#6f9bff", "#a57bff", "#e08bff", "#45dcc0", "#8fb8ff"];
+/** Two paper tones, so neighbouring pieces read apart without the colour seeming to mean something. */
+export const TOKEN_COLORS = ["#e9e4d8", "#cfc8b8"];
 export const tokenColor = (i: number) => TOKEN_COLORS[i % TOKEN_COLORS.length];

@@ -1,58 +1,83 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { stage } from "@/lib/stage";
-import { COLORS, glowTexture } from "./shared";
+import { COLORS, seeded } from "./shared";
 
-/** The luminous object that stands for the model itself. */
-export function Core({ radius = 1.1 }: { radius?: number }) {
-  const group = useRef<THREE.Group>(null);
-  const material = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        uniforms: {
-          uTime: { value: 0 },
-          uA: { value: new THREE.Color(COLORS.cyan) },
-          uB: { value: new THREE.Color(COLORS.violet) },
-          uC: { value: new THREE.Color("#101c5c") },
-        },
-        vertexShader: /* glsl */ `
-          uniform float uTime; varying vec3 vN, vV, vP;
-          void main() {
-            vP = position;
-            float w = sin(position.x * 3.0 + uTime) * sin(position.y * 4.0 - uTime * .7) * sin(position.z * 3.0 + uTime * .5);
-            vec4 mv = modelViewMatrix * vec4(position + normal * w * .06, 1.0);
-            vN = normalMatrix * normal; vV = -mv.xyz;
-            gl_Position = projectionMatrix * mv;
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uA, uB, uC; uniform float uTime; varying vec3 vN, vV, vP;
-          void main() {
-            float f = 1.0 - max(dot(normalize(vN), normalize(vV)), 0.0);
-            float band = .5 + .5 * sin(vP.y * 5.0 + sin(vP.x * 4.0 + uTime * .6) * 1.4 + uTime * .4);
-            vec3 c = mix(uC, uB, band * .75);
-            c = mix(c, uA, pow(f, 1.8));
-            gl_FragColor = vec4(c + uA * pow(f, 5.0) * .7, 1.0);
-            #include <colorspace_fragment>
-          }`,
-      }),
-    [],
-  );
-  useEffect(() => () => material.dispose(), [material]);
+const UP = new THREE.Vector3(0, 1, 0);
+const still = new THREE.Color("#d9d3c5");
+const working = new THREE.Color(COLORS.amber);
+
+type Props = { radius?: number; count?: number; activity?: RefObject<number> };
+
+/**
+ * The model itself, drawn as a ball of small dials. Each dial stands for a parameter.
+ * They only turn while `activity` is above zero, which is when the model is learning.
+ */
+export function Core({ radius = 1.5, count = 260, activity }: Props) {
+  const faces = useRef<THREE.InstancedMesh>(null);
+  const marks = useRef<THREE.InstancedMesh>(null);
+  const faceMat = useRef<THREE.MeshStandardMaterial>(null);
+  const phase = useRef(0);
+  const before = useRef(0);
+  const drawn = useRef(false);
+
+  const { dials, face, mark } = useMemo(() => {
+    const random = seeded(31);
+    const size = radius * Math.sqrt(2.5 / count);
+    const dials = Array.from({ length: count }, (_, i) => {
+      const y = 1 - (2 * (i + 0.5)) / count;
+      const r = Math.sqrt(1 - y * y);
+      const a = i * 2.39996;
+      const normal = new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+      return {
+        at: normal.clone().multiplyScalar(radius),
+        facing: new THREE.Quaternion().setFromUnitVectors(UP, normal),
+        rest: random() * Math.PI * 2, speed: 0.6 + random(), offset: random() * Math.PI * 2,
+      };
+    });
+    const face = new THREE.CylinderGeometry(size * 0.86, size, size * 0.6, 20);
+    const mark = new THREE.BoxGeometry(size * 0.24, size * 0.12, size * 0.78);
+    mark.translate(0, size * 0.33, -size * 0.4);
+    return { dials, face, mark };
+  }, [radius, count]);
+  useEffect(() => () => { face.dispose(); mark.dispose(); }, [face, mark]);
+  useEffect(() => { drawn.current = false; }, [dials]);
+
+  const temp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), one: new THREE.Vector3(1, 1, 1) }), []);
   useFrame((_, dt) => {
-    if (stage.reduced) return;
-    material.uniforms.uTime.value += Math.min(dt, 0.05);
-    if (group.current) group.current.rotation.y += dt * 0.12;
+    const active = activity?.current ?? 0;
+    // Without motion, the dials step straight to their new setting.
+    if (stage.reduced) phase.current += active > before.current + 0.3 ? 1.2 : 0;
+    else phase.current += Math.min(dt, 0.05) * active * 1.6;
+    const moved = active > 0.001 || active !== before.current;
+    before.current = active;
+    faceMat.current?.color.lerpColors(still, working, Math.min(1, active * 1.5));
+    if (drawn.current && !moved) return;
+    if (!faces.current || !marks.current) return;
+    dials.forEach((d, i) => {
+      temp.q.setFromAxisAngle(UP, d.rest + Math.sin(phase.current * d.speed + d.offset) * 1.7).premultiply(d.facing);
+      temp.m.compose(d.at, temp.q, temp.one);
+      faces.current!.setMatrixAt(i, temp.m);
+      marks.current!.setMatrixAt(i, temp.m);
+    });
+    faces.current.instanceMatrix.needsUpdate = marks.current.instanceMatrix.needsUpdate = true;
+    drawn.current = true;
   });
+
   return (
-    <group ref={group}>
-      <mesh material={material} raycast={() => null}>
-        <icosahedronGeometry args={[radius, 12]} />
+    <group>
+      <mesh raycast={() => null}>
+        <sphereGeometry args={[radius * 0.97, 48, 32]} />
+        <meshStandardMaterial color="#1f1e1b" roughness={0.9} />
       </mesh>
-      <sprite scale={radius * 7.5} raycast={() => null}>
-        <spriteMaterial map={glowTexture()} color={COLORS.blue} transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} />
-      </sprite>
+      <instancedMesh ref={faces} args={[face, undefined, count]} frustumCulled={false} raycast={() => null}>
+        <meshStandardMaterial ref={faceMat} color="#d9d3c5" roughness={0.55} />
+      </instancedMesh>
+      <instancedMesh ref={marks} args={[mark, undefined, count]} frustumCulled={false} raycast={() => null}>
+        <meshBasicMaterial color="#2b2925" />
+      </instancedMesh>
     </group>
   );
 }

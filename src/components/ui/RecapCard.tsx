@@ -10,28 +10,25 @@ export function RecapCard({ chapter }: { chapter: number }) {
   const here = ROUTE.findIndex((r) => r.chapters.includes(chapter));
   return (
     <div data-ui className="panel">
-      <h3 className="text-2xl font-bold leading-tight tracking-tight">In short</h3>
-      <p className="mt-3 text-xl font-semibold leading-snug">{takeaway}</p>
+      <h3 className="font-medium text-muted">In short</h3>
+      <p className="title mt-2">{takeaway}</p>
       <p className="mt-3 text-muted">{everyday}</p>
 
-      <ol aria-label="The route through a model" className="mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm font-semibold">
+      <ol aria-label="The route through a model" className="mt-6 grid grid-cols-3 gap-x-2 gap-y-4 text-sm">
         {ROUTE.map((r, i) => (
-          <li key={r.name} aria-current={i === here ? "step" : undefined} className="flex items-center gap-1.5">
-            {i > 0 && <span aria-hidden className="h-0.5 w-3 bg-line" />}
-            <span className={`rounded-md px-2 py-1 ${i === here ? "bg-cyan text-ink" : i < here ? "bg-[#1b2862]" : "text-muted"}`}>{r.name}</span>
-          </li>
+          <li key={r.name} aria-current={i === here ? "step" : undefined} className={`border-t-2 pt-2 ${i === here ? "border-amber font-medium text-text" : i < here ? "border-edge text-text" : "border-line text-muted"}`}>{r.name}</li>
         ))}
       </ol>
 
-      <div className="mt-6 grid gap-2 border-t border-line pt-5">
-        <p className="font-semibold">Quick check: {question}</p>
+      <div className="mt-6 grid gap-2 border-t border-line pt-6">
+        <p className="mb-1 font-medium">Quick check: {question}</p>
         {options.map((o, i) => (
-          <button key={o} type="button" className="btn flex items-center justify-between gap-3 text-left" aria-pressed={choice === i} onClick={() => setChoice(i)}>
+          <button key={o} type="button" className="btn flex items-center justify-between gap-3 text-left" aria-pressed={choice === i} data-result={choice !== i ? undefined : i === answer ? "right" : "wrong"} onClick={() => setChoice(i)}>
             {o}
-            {choice === i && (i === answer ? <Check size={20} aria-hidden /> : <X size={20} aria-hidden />)}
+            {choice === i && (i === answer ? <Check size={18} strokeWidth={2} className="shrink-0 text-ok" aria-hidden /> : <X size={18} strokeWidth={2} className="shrink-0 text-bad" aria-hidden />)}
           </button>
         ))}
-        <p aria-live="polite" className="min-h-12 text-muted">
+        <p aria-live="polite" className="mt-1 text-muted empty:hidden">
           {choice !== null && <><b className="text-text">{choice === answer ? "That's right." : "Not quite."}</b> {why}</>}
         </p>
       </div>

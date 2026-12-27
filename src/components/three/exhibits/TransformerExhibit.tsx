@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { mix, ramp, stage } from "@/lib/stage";
 import { useLab, type Quality } from "@/lib/store";
 import { Label } from "../Label";
-import { beat, COLORS, glowTexture, overPage } from "../shared";
+import { beat, COLORS, dotTexture, overPage } from "../shared";
 
 const TOKENS = ["The", "cat", "sat", "on", "the"];
 export const LAYERS = 4;
@@ -54,7 +54,7 @@ function Layer({ index, links }: { index: number; links: THREE.BufferGeometry })
     if (boxes.current) boxes.current.instanceMatrix.needsUpdate = true;
   }, []);
 
-  const values = useRef({ att: 1, ffn: 1, loop: 0.3 });
+  const values = useRef({ att: 1, ffn: 1, loop: 0.75 });
   useFrame((_, dt) => {
     const b = beat(4);
     const lab = ramp(stage.lab[4], 0.3, 0.8);
@@ -72,7 +72,7 @@ function Layer({ index, links }: { index: number; links: THREE.BufferGeometry })
     const v = values.current;
     v.att = mix(v.att, mix(storyAtt, labAtt, lab), ease);
     v.ffn = mix(v.ffn, mix(storyFfn, labFfn, lab), ease);
-    v.loop = mix(v.loop, mix(0.35, mine ? (part === "shortcut" ? 1 : 0.35) : 0.08, lab), ease);
+    v.loop = mix(v.loop, mix(0.75, mine ? (part && part !== "shortcut" ? 0.35 : 1) : 0.12, lab), ease);
 
     if (group.current) {
       group.current.position.y = layerY(index) * mix(0.25, 1, open);
@@ -99,19 +99,19 @@ function Layer({ index, links }: { index: number; links: THREE.BufferGeometry })
     <group ref={group} position-y={layerY(index)}>
       <mesh position-y={ATT} {...choose("attention")}>
         <boxGeometry args={[width, 0.1, 2.6]} />
-        <meshPhysicalMaterial ref={plate} color={COLORS.blue} emissive={COLORS.blue} emissiveIntensity={0.35} roughness={0.25} transparent opacity={0.4} depthWrite={false} />
+        <meshPhysicalMaterial ref={plate} color={COLORS.blue} emissive={COLORS.blue} emissiveIntensity={0.15} roughness={0.25} transparent opacity={0.4} depthWrite={false} />
       </mesh>
       <lineSegments geometry={links} position-y={ATT + 0.08} raycast={() => null}>
-        <lineBasicMaterial ref={link} color={COLORS.cyan} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+        <lineBasicMaterial ref={link} color={COLORS.text} transparent depthWrite={false} />
       </lineSegments>
       <instancedMesh ref={boxes} args={[undefined, undefined, TOKENS.length]} frustumCulled={false} {...choose("feedforward")}>
         <boxGeometry args={[0.72, 0.62, 0.72]} />
-        <meshPhysicalMaterial ref={boxMat} color={COLORS.violet} emissive={COLORS.violet} emissiveIntensity={0.28} roughness={0.3} transparent opacity={0.8} depthWrite={false} />
+        <meshPhysicalMaterial ref={boxMat} color={COLORS.violet} emissive={COLORS.violet} emissiveIntensity={0.12} roughness={0.3} transparent opacity={0.8} depthWrite={false} />
       </instancedMesh>
       {/* The shortcut path that carries each token's earlier numbers around the block. */}
       <mesh position={[width / 2 + 0.05, 0.05, 0]} rotation-z={-Math.PI / 2} raycast={() => null}>
         <torusGeometry args={[0.72, 0.03, 8, 32, Math.PI]} />
-        <meshBasicMaterial ref={loop} color="#e08bff" transparent depthWrite={false} />
+        <meshBasicMaterial ref={loop} color={COLORS.pink} transparent depthWrite={false} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -124,8 +124,8 @@ export function TransformerExhibit({ quality }: { quality: Quality }) {
   const flow = useRef<THREE.Points>(null);
   const clock = useRef(0);
   const colours = useMemo(() => {
-    const a = new THREE.Color("#c9d4ff");
-    const z = new THREE.Color(COLORS.cyan);
+    const a = new THREE.Color(COLORS.dim);
+    const z = new THREE.Color(COLORS.text);
     return { a, z, c: new THREE.Color() };
   }, []);
   const geometry = useMemo(() => {
@@ -163,9 +163,9 @@ export function TransformerExhibit({ quality }: { quality: Quality }) {
       <directionalLight position={[4, 6, 8]} intensity={1.4} />
       {Array.from({ length: LAYERS }, (_, i) => <Layer key={i} index={i} links={links} />)}
       <points ref={flow} geometry={geometry} frustumCulled={false} raycast={() => null}>
-        <pointsMaterial map={glowTexture()} size={0.36} vertexColors transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+        <pointsMaterial map={dotTexture()} size={0.1} vertexColors transparent depthWrite={false} />
       </points>
-      {TOKENS.map((t, i) => <Label key={i} text={t} height={0.5} position={[laneX(i), layerY(0) - 1.85, 0]} />)}
+      {TOKENS.map((t, i) => <Label key={i} text={t} height={0.5} color={COLORS.text} position={[laneX(i), layerY(0) - 1.85, 0]} />)}
     </group>
   );
 }

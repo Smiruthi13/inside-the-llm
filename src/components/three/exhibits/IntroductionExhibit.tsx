@@ -7,7 +7,7 @@ import { useLab, type Quality } from "@/lib/store";
 import { splitWords } from "@/lib/tiny-model";
 import { Core } from "../Core";
 import { Label } from "../Label";
-import { beat, COLORS, fogUniforms, glowTexture, seeded } from "../shared";
+import { beat, COLORS, fogUniforms, dotTexture, seeded } from "../shared";
 
 const LINES = ["every word", "leaves a trace", "of the words", "around it"];
 const STREAM = [
@@ -118,7 +118,7 @@ function Stream({ words, once = false }: { words: string[]; once?: boolean }) {
   });
   return words.map((word, i) => (
     <Label
-      key={i} text={word} height={once ? 0.6 : 0.42} opacity={0} color={once ? COLORS.cyan : "#c9d4ff"} onTop={once}
+      key={i} text={word} height={once ? 0.6 : 0.42} opacity={0} color={once ? COLORS.amber : COLORS.text} onTop={once}
       meshRef={(m) => { meshes.current[i] = m; }}
       materialRef={(m) => { mats.current[i] = m; }}
     />
@@ -132,6 +132,7 @@ export function IntroductionExhibit({ quality }: { quality: Quality }) {
   const core = useRef<THREE.Group>(null);
   const lineMat = useRef<THREE.LineBasicMaterial>(null);
   const kick = useRef(0);
+  const learning = useRef(0);
 
   const { geometry, lines } = useMemo(
     () => (quality === "high" ? buildNetwork(7000, 130) : buildNetwork(3600, 90)),
@@ -142,18 +143,17 @@ export function IntroductionExhibit({ quality }: { quality: Quality }) {
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
         uniforms: {
           ...fogUniforms,
           uMorph: { value: 0 }, uTime: { value: 0 }, uPulse: { value: 0 }, uScale: { value: 1 },
-          uMap: { value: glowTexture() },
-          uA: { value: new THREE.Color(COLORS.cyan) }, uB: { value: new THREE.Color(COLORS.violet) },
-          uText: { value: new THREE.Color("#c4d6ff") },
+          uMap: { value: dotTexture() },
+          uA: { value: new THREE.Color("#8f8a7e") }, uB: { value: new THREE.Color(COLORS.paper) },
+          uText: { value: new THREE.Color(COLORS.text) }, uLearn: { value: new THREE.Color(COLORS.amber) },
         },
         vertexShader: /* glsl */ `
           attribute vec3 aNet; attribute float aRand, aNode;
           uniform float uMorph, uTime, uPulse, uScale, uFogNear, uFogFar;
-          uniform vec3 uA, uB, uText;
+          uniform vec3 uA, uB, uText, uLearn;
           varying vec3 vC; varying float vA;
           void main() {
             float m = smoothstep(aRand * .5, aRand * .5 + .5, uMorph);
@@ -163,9 +163,9 @@ export function IntroductionExhibit({ quality }: { quality: Quality }) {
             p += (1.0 - m) * .02 * vec3(sin(uTime + aRand * 30.0), cos(uTime * 1.2 + aRand * 50.0), 0.0);
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
             float wave = exp(-pow((length(aNet) - mod(uTime * 1.7, 7.0)) * 1.8, 2.0)) * uPulse * m;
-            vC = mix(uText, mix(uA, uB, smoothstep(-3.5, 3.5, aNet.y + aNet.x * .5)), m) + wave * .12;
-            vA = (mix(.6, .32 + aNode * .6, m) + wave * .3) * (1.0 - smoothstep(uFogNear, uFogFar, -mv.z));
-            float size = mix(.13, .1 + aNode * .34, m) * (1.0 + wave * .35);
+            vC = mix(mix(uText, mix(uA, uB, aNode), m), uLearn, min(1.0, wave * 1.4));
+            vA = (mix(.95, .4 + aNode * .6, m) + wave * .3) * (1.0 - smoothstep(uFogNear, uFogFar, -mv.z));
+            float size = mix(.07, .035 + aNode * .13, m) * (1.0 + wave * .35);
             gl_PointSize = uScale * size * projectionMatrix[1][1] / -mv.z;
             gl_Position = projectionMatrix * mv;
           }`,
@@ -190,15 +190,18 @@ export function IntroductionExhibit({ quality }: { quality: Quality }) {
     const u = material.uniforms;
     u.uMorph.value = morph;
     u.uScale.value = gl.domElement.height / 2;
-    u.uPulse.value = Math.max(ramp(b, 2.7, 3.2), kick.current);
+    // Learning runs through the training beat, then rests until a visitor feeds in a sentence.
+    learning.current = Math.max(ramp(b, 2.7, 3.2) * (1 - ramp(stage.lab[0], 0.3, 0.8)), kick.current);
+    u.uPulse.value = learning.current;
     if (!stage.reduced) u.uTime.value += step;
     if (spin.current) {
       if (!stage.reduced) spin.current.rotation.y += step * 0.06 * morph;
       if (morph < 0.02) spin.current.rotation.y = 0;
       spin.current.scale.setScalar(1 + ramp(b, 1.8, 2.6) * 0.14);
     }
-    core.current?.scale.setScalar(Math.max(0.001, ramp(b, 0.5, 1.2)));
-    if (lineMat.current) lineMat.current.opacity = ramp(b, 0.9, 1.6) * 0.2;
+    // It comes closer while the text explains the dials.
+    core.current?.scale.setScalar(Math.max(0.001, ramp(b, 0.5, 1.2) * (1 + ramp(b, 1.8, 2.3) * 0.2)));
+    if (lineMat.current) lineMat.current.opacity = ramp(b, 0.9, 1.6) * 0.3;
   });
 
   return (
@@ -206,10 +209,11 @@ export function IntroductionExhibit({ quality }: { quality: Quality }) {
       <group ref={spin}>
         <points geometry={geometry} material={material} frustumCulled={false} raycast={() => null} />
         <lineSegments geometry={lines} raycast={() => null}>
-          <lineBasicMaterial ref={lineMat} color="#5877ff" transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
+          <lineBasicMaterial ref={lineMat} color="#8f8a7e" transparent opacity={0} depthWrite={false} />
         </lineSegments>
       </group>
-      <group ref={core}><Core /></group>
+      <directionalLight position={[-3, 6, 8]} intensity={1.6} />
+      <group ref={core}><Core count={quality === "high" ? 260 : 170} activity={learning} /></group>
       <Stream words={STREAM} />
       {feed && <Stream key={feed.run} words={fedWords} once />}
     </group>

@@ -11,6 +11,13 @@ import { RecapCard } from "../ui/RecapCard";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
+let settle: ReturnType<typeof setTimeout> | undefined;
+/** Experiments grow and shrink as they are used, which moves every chapter below them. */
+const remeasure = () => {
+  clearTimeout(settle);
+  settle = setTimeout(() => ScrollTrigger.refresh(), 200);
+};
+
 /** Splits a heading so its words can arrive one at a time, the way a model writes. */
 function Words({ text }: { text: string }) {
   return text.split(" ").map((w, i) => (
@@ -59,6 +66,8 @@ export function Chapter({ index, children }: Props) {
             timeline
               .set(el, { opacity: 1 }, k + 0.02)
               .fromTo(words, { opacity: 0, yPercent: 35 }, { opacity: 1, yPercent: 0, duration: 0.12, stagger: { amount: 0.16 } }, k + 0.02)
+              // The newest word carries the mark, as it would for a model writing one token at a time.
+              .fromTo(words, { color: "#f2b33d" }, { color: "#eeebe4", duration: 0.08, stagger: { amount: 0.16 } }, k + 0.08)
               .fromTo(body, { opacity: 0 }, { opacity: 1, duration: 0.14 }, k + 0.16);
           }
           if (k < beats.length - 1) timeline.to(el, { opacity: 0, y: -30, duration: 0.12 }, k + 0.86);
@@ -75,11 +84,28 @@ export function Chapter({ index, children }: Props) {
         });
       });
 
+      // On a phone, hide the part of the experiment that would cover the scene it controls.
+      mm.add("(max-width: 899px) and (min-height: 560px)", () => {
+        const panel = lab.current!.firstElementChild as HTMLElement;
+        const cut = (self: ScrollTrigger) => panel.style.setProperty("--cut", `${self.progress * (self.end - self.start) - 24}px`);
+        ScrollTrigger.create({ trigger: panel, start: "top 45%", end: "bottom 45%", onUpdate: cut, onRefresh: cut });
+        return () => panel.style.removeProperty("--cut");
+      });
+
+      let height = lab.current!.offsetHeight;
+      const watch = new ResizeObserver(() => {
+        const now = lab.current?.offsetHeight ?? height;
+        if (now !== height) remeasure();
+        height = now;
+      });
+      watch.observe(lab.current!);
+
       track("lab", lab.current!);
       ScrollTrigger.create({
         trigger: section, start: "top center", end: "bottom center",
         onToggle: (self) => { if (self.isActive) useLab.getState().set({ active: index }); },
       });
+      return () => watch.disconnect();
     },
     { scope: root },
   );
@@ -91,13 +117,13 @@ export function Chapter({ index, children }: Props) {
         {beats.map((b, k) => (
           <div key={k} className="beat">
             {k === 0 ? (
-              <Title aria-label={b.title} className={`display ${index === 0 ? "text-[clamp(3.2rem,7.4vw,8rem)]" : "text-[clamp(2.1rem,4.4vw,4.6rem)]"}`}>
+              <Title aria-label={b.title} className={`display ${index === 0 ? "text-[clamp(3rem,7vw,7.5rem)]" : "text-[clamp(2.1rem,4vw,4.25rem)]"}`}>
                 <Words text={b.title} />
               </Title>
             ) : (
-              <h3 aria-label={b.title} className="display text-[clamp(1.8rem,3.3vw,3.4rem)]"><Words text={b.title} /></h3>
+              <h3 aria-label={b.title} className="display text-[clamp(1.8rem,3vw,3.25rem)]"><Words text={b.title} /></h3>
             )}
-            <p className="beat-body mt-5 max-w-[34rem]! text-[clamp(1.05rem,1.35vw,1.3rem)] text-muted">{b.body}</p>
+            <p className="beat-body mt-6 max-w-[32rem]! text-[clamp(1.05rem,1.3vw,1.25rem)] leading-relaxed text-muted">{b.body}</p>
           </div>
         ))}
       </div>

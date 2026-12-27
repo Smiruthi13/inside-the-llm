@@ -1,27 +1,34 @@
 @import "tailwindcss";
 
+/* One neutral ramp. Amber is reserved for the token being worked on, here and in the 3D (see COLORS). */
 @theme inline {
-  --color-ink: #050816;
-  --color-deep: #0b1233;
-  --color-line: #24326f;
-  --color-text: #e8ecff;
-  --color-muted: #a9b4de;
-  --color-cyan: #4fe3ff;
-  --color-blue: #3d6bff;
-  --color-violet: #9b6bff;
+  --color-ink: #0e0e0d;
+  --color-deep: #181816;
+  --color-raised: #262522;
+  --color-line: rgb(238 235 228 / 0.1);
+  --color-edge: #6e6a61;
+  --color-text: #eeebe4;
+  --color-muted: #a9a59c;
+  --color-amber: #f2b33d;
+  --color-ok: #7cc796;
+  --color-bad: #ef8478;
   --font-sans: var(--font-mona), system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html { background: var(--color-ink); color: var(--color-text); -webkit-text-size-adjust: 100%; }
-body { font-family: var(--font-sans); line-height: 1.55; overflow-x: clip; }
-::selection { background: var(--color-blue); color: white; }
-:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 3px; border-radius: 4px; }
+body { font-family: var(--font-sans); line-height: 1.5; overflow-x: clip; }
+p, dd { text-wrap-style: pretty; }
+::selection { background: var(--color-amber); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; border-radius: 4px; }
 section:focus { outline: none; }
 button, [role="radio"], summary, label { touch-action: manipulation; }
 button:not(:disabled) { cursor: pointer; }
 .dragging { user-select: none; cursor: grabbing; }
 
-.display { font-stretch: 125%; font-weight: 700; letter-spacing: -0.025em; line-height: 1.02; text-wrap: balance; }
+.display { font-stretch: 125%; font-weight: 600; letter-spacing: -0.02em; line-height: 1.06; text-wrap-style: balance; }
+.title { font-stretch: 110%; font-size: 1.5rem; line-height: 1.25; font-weight: 600; text-wrap-style: balance; }
 
 /* Without motion (or before scripts load) the story is a plain, readable stack. */
 .journey { touch-action: pan-y; position: relative; }
@@ -35,35 +42,51 @@ button:not(:disabled) { cursor: pointer; }
 .is-pinned .beat { position: absolute; inset: 0; padding-inline: inherit; }
 .is-pinned .beat + .beat { opacity: 0; }
 
-.scrim { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(to top, #050816 0%, rgb(5 8 22 / 0.88) 38%, transparent 56%); }
+.scrim { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(to top, var(--color-ink) 0%, rgb(14 14 13 / 0.88) 38%, transparent 56%); }
 .lab { display: flex; flex-direction: column; gap: 12svh; padding: 46svh 1rem 12svh; pointer-events: none; }
 .lab > * { pointer-events: auto; }
 
 @media (min-width: 900px) {
   .beat { justify-content: center; padding-bottom: 0; }
-  .beat > * { max-width: 41vw; }
-  .scrim { background: linear-gradient(to right, #050816 8%, rgb(5 8 22 / 0.72) 34%, transparent 54%); }
+  .beat > * { max-width: 40vw; }
+  .scrim { background: linear-gradient(to right, var(--color-ink) 8%, rgb(14 14 13 / 0.72) 34%, transparent 50%); }
   .lab { gap: 0; align-items: flex-start; padding: 0 clamp(1.25rem, 5vw, 5rem); }
   .lab > * { margin-block: max(6rem, 14svh); }
 }
 
-.panel { background: rgb(9 15 43 / 0.93); border: 1px solid var(--color-line); border-radius: 20px; padding: clamp(1.15rem, 2.2vw, 1.9rem); width: 100%; max-width: 33rem; margin-inline: auto; }
+.panel { background: rgb(24 24 22 / 0.96); border: 1px solid var(--color-line); border-radius: 16px; padding: 20px; width: 100%; max-width: 33rem; margin-inline: auto; }
 
-@media (min-width: 900px) { .panel { margin-inline: 0; } }
+@media (min-width: 900px) { .panel { margin-inline: 0; padding: 28px; } }
 
-.field { width: 100%; background: var(--color-ink); border: 1px solid #40519b; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 1rem; color: var(--color-text); }
-.btn { border: 1px solid #40519b; border-radius: 10px; padding: 0.55rem 0.95rem; font-weight: 600; min-height: 44px; transition: background 0.15s, border-color 0.15s; }
-.btn:hover:not(:disabled) { background: #17225a; border-color: #6b7fd6; }
-.btn:disabled { opacity: 0.45; }
-.btn-main { background: var(--color-cyan); border-color: var(--color-cyan); color: var(--color-ink); }
-.btn-main:hover:not(:disabled) { background: #8aeeff; border-color: #8aeeff; }
-.btn[aria-pressed="true"], .btn[aria-checked="true"] { background: var(--color-blue); border-color: #7b9aff; color: white; }
+/* On a phone, an experiment slides under the scene it controls, so both stay in view. Chapter.tsx sets --cut. */
+@media (max-width: 899px) and (min-height: 560px) {
+  .lab > :first-child {
+    --edge: var(--cut, -24px);
+    clip-path: inset(max(0px, var(--edge)) 0 0 0);
+    mask-image: linear-gradient(to bottom, transparent var(--edge), #000 calc(var(--edge) + 24px));
+  }
+  .lab > :first-child :is(button, input) { scroll-margin-top: 50svh; }
+}
 
-input[type="range"] { width: 100%; height: 32px; accent-color: var(--color-cyan); }
-input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color-cyan); }
+.field { width: 100%; background: var(--color-ink); border: 1px solid var(--color-edge); border-radius: 8px; padding: 10px 14px; font-size: 1rem; color: var(--color-text); }
+
+.btn { background: var(--color-raised); border: 1px solid var(--color-line); border-radius: 8px; padding: 8px 14px; font-weight: 500; min-height: 44px; transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s; }
+.btn:hover:not(:disabled) { background: #33312d; border-color: var(--color-edge); }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { color: #87837a; background: transparent; }
+.btn-main, .btn[aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-ink); }
+.btn-main:hover:not(:disabled), .btn[aria-pressed="true"]:hover:not(:disabled) { background: white; border-color: white; }
+.btn-main:disabled { border-color: var(--color-line); }
+/* A chosen word is the token being worked on, so it takes the mark. */
+.btn-token[aria-pressed="true"], .btn-token[aria-pressed="true"]:hover:not(:disabled) { background: var(--color-amber); border-color: var(--color-amber); }
+.btn[data-result="right"], .btn[data-result="right"]:hover:not(:disabled) { background: rgb(124 199 150 / 0.14); border-color: var(--color-ok); color: var(--color-text); }
+.btn[data-result="wrong"], .btn[data-result="wrong"]:hover:not(:disabled) { background: rgb(239 132 120 / 0.12); border-color: var(--color-bad); color: var(--color-text); }
+
+input[type="range"] { width: 100%; height: 32px; accent-color: var(--color-text); }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color-text); }
 
 @layer base { dialog { color: inherit; background: none; max-width: none; max-height: none; } }
-dialog::backdrop { background: rgb(2 4 14 / 0.75); }
+dialog::backdrop { background: rgb(6 6 5 / 0.72); }
 
 @keyframes breathe { 50% { opacity: 0.35; } }
 .breathe { animation: breathe 1.6s ease-in-out infinite; }

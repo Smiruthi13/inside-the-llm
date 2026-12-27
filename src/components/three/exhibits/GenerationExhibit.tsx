@@ -30,6 +30,8 @@ const STORY: Moment[] = (() => {
   return steps;
 })();
 
+const chosen = new THREE.Color(COLORS.amber);
+const resting = new THREE.Color("#a39d8f");
 const colX = (i: number) => (i - (COLUMNS - 1) / 2) * 1.5;
 
 function Sentence({ words, fresh }: { words: string[]; fresh: boolean }) {
@@ -42,9 +44,9 @@ function Sentence({ words, fresh }: { words: string[]; fresh: boolean }) {
     <group position={[0, 2.95, 0]} scale={scale}>
       {shown.map((w, i) => (
         <Label
-          key={`${words.length - shown.length + i}-${w}`} text={w} height={0.62} weight={650}
+          key={`${words.length - shown.length + i}-${w}`} text={w} height={0.62} weight={600}
           position={[starts[i] + widths[i] / 2 - total / 2, 0, 0]}
-          color={fresh && i === shown.length - 1 ? COLORS.cyan : COLORS.text}
+          color={fresh && i === shown.length - 1 ? COLORS.amber : COLORS.text}
         />
       ))}
     </group>
@@ -58,7 +60,7 @@ export function GenerationExhibit() {
   const [labels, setLabels] = useState<{ word: string; value: string }[]>([]);
   const shownLabels = useRef("");
   const bars = useRef<(THREE.Group | null)[]>([]);
-  const mats = useRef<(THREE.MeshPhysicalMaterial | null)[]>([]);
+  const mats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const tags = useRef<(THREE.Group | null)[]>([]);
   const heights = useRef<number[]>(new Array(COLUMNS).fill(0));
 
@@ -109,7 +111,7 @@ export function GenerationExhibit() {
       const mat = mats.current[i];
       if (mat) {
         const lit = useLabData ? generation.picked === i : i === best;
-        mat.emissiveIntensity = mix(mat.emissiveIntensity, lit ? 1.1 : 0.22, ease);
+        mat.color.lerp(lit ? chosen : resting, ease);
       }
     }
   });
@@ -120,22 +122,22 @@ export function GenerationExhibit() {
       <Sentence words={moment.words} fresh={moment.fresh} />
       <mesh position={[0, FLOOR - 0.06, 0]} raycast={() => null}>
         <boxGeometry args={[COLUMNS * 1.5 + 0.3, 0.06, 1.7]} />
-        <meshBasicMaterial color="#1b2862" />
+        <meshBasicMaterial color="#3a3833" />
       </mesh>
       {Array.from({ length: COLUMNS }, (_, i) => (
         <group key={i}>
           <group ref={(g) => { bars.current[i] = g; }} position={[colX(i), FLOOR, 0]}>
             <RoundedBox args={[0.95, 1, 0.95]} radius={0.05} position-y={0.5} raycast={() => null}>
-              <meshPhysicalMaterial
+              <meshStandardMaterial
                 ref={(m) => { mats.current[i] = m; }}
-                color="#2747c9" emissive={COLORS.cyan} emissiveIntensity={0.2} roughness={0.25} clearcoat={0.5}
+                color="#a39d8f" roughness={0.6}
               />
             </RoundedBox>
           </group>
           <group ref={(g) => { tags.current[i] = g; }}>
-            {labels[i] && <Label text={labels[i].word} height={0.48} onTop />}
+            {labels[i] && <Label text={labels[i].word} height={0.48} color={COLORS.text} onTop />}
           </group>
-          {labels[i] && <Label text={labels[i].value} height={0.44} color="#a9b4de" position={[colX(i), FLOOR - 0.42, 0.9]} />}
+          {labels[i] && <Label text={labels[i].value} height={0.44} color={COLORS.dim} position={[colX(i), FLOOR - 0.42, 0.9]} />}
         </group>
       ))}
     </group>

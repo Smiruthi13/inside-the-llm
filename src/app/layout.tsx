@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "A journey through the mind of a language model. An interactive 3D explanation of how LLMs turn text into tokens, numbers and replies.",
 };
 
-export const viewport: Viewport = { themeColor: "#050816", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0e0e0d", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
