@@ -110,6 +110,10 @@ Then open http://localhost:3000.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
 
+## Publishing
+
+The site is hosted on [Vercel](https://vercel.com). Every push to `main` updates the live site, and other branches get their own preview link.
+
 ## How it works
 
 ```mermaid
