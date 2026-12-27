@@ -15,7 +15,7 @@ No background in AI needed. Just scroll.
 ![GSAP](https://img.shields.io/badge/GSAP-0b1233?logo=gsap&logoColor=45dcc0)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0b1233?logo=tailwindcss&logoColor=4fe3ff)
 
-<a href="https://inside-the-llm-one.vercel.app"><img src="docs/images/hero.jpg" alt="Opening screen: the title Inside the LLM beside glowing particles that spell 'every word leaves a trace of the words around it'" width="100%"></a>
+<a href="https://inside-the-llm-one.vercel.app"><img src="docs/images/hero.jpg" alt="Opening screen: the title Inside the LLM beside small dots that spell 'every word leaves a trace of the words around it'" width="100%"></a>
 
 </div>
 
@@ -23,7 +23,7 @@ No background in AI needed. Just scroll.
 
 Inside the LLM works like a small science museum. You scroll through one continuous 3D world, and each chapter takes you a step deeper into the model. Every chapter tells a short story, hands you an experiment to try, then sums it up with an everyday comparison and a one-question check.
 
-![Words flowing into a glowing core surrounded by a neural network](docs/images/network.jpg)
+![Words flowing into a ball of small dials surrounded by a neural network](docs/images/network.jpg)
 
 ## How an LLM works, in one minute
 
@@ -50,8 +50,8 @@ The result is *likely* text, which isn't always *true* text. That's why you shou
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/tokens.jpg" alt="A sentence split into coloured 3D token blocks"><br><b>Tokens.</b> Text is cut into pieces.</td>
-<td width="50%"><img src="docs/images/embeddings.jpg" alt="Words as glowing points in a 3D box, with similar words close together"><br><b>Embeddings.</b> Similar words sit close together.</td>
+<td width="50%"><img src="docs/images/tokens.jpg" alt="A sentence split into 3D token blocks, with the three pieces of 'Unbelievably' marked in amber"><br><b>Tokens.</b> Text is cut into pieces.</td>
+<td width="50%"><img src="docs/images/embeddings.jpg" alt="Words as points in a 3D box, with similar words close together"><br><b>Embeddings.</b> Similar words sit close together.</td>
 </tr>
 <tr>
 <td><img src="docs/images/attention.jpg" alt="Lines of different thickness connecting the word 'it' to other words"><br><b>Attention.</b> Words look at each other for context.</td>
